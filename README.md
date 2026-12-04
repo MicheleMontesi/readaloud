@@ -1,6 +1,6 @@
-# readaloud
+# ReadAloud
 
-A lightweight local macOS desktop app (**Lettore Vocale**) for listening to long documents with neural voices via `edge-tts` and live word-level highlighting.
+A lightweight local macOS desktop app for listening to long documents with neural voices via `edge-tts` and live word-level highlighting.
 
 Built to run comfortably on older MacBook Airs (low RAM, Intel or Apple Silicon): no Electron, no Node.js runtime, no `ffmpeg`, and no Homebrew required. The UI is in Italian, defaulting to `it-IT-GiuseppeMultilingualNeural` (with additional Italian and English voices included).
 
@@ -11,8 +11,8 @@ Built to run comfortably on older MacBook Airs (low RAM, Intel or Apple Silicon)
 - **Word-level highlighting:** captures `WordBoundary` timestamps from `edge-tts` to highlight each word in sync with playback (including click-a-word seeking, `0.75x`–`2.0x` speed control, and custom pronunciation rules).
 - **Reader experience:** Light, Sepia, and Dark themes; Sans-serif / Serif toggle and font size controls; bookmarks, chapter/page index, sleep timer, macOS Media Session controls (`F7`/`F8`/`F9` and Bluetooth headphones), and Screen Wake Lock while listening.
 - **Full MP3 export without `ffmpeg`:** concatenates uniform `edge-tts` MP3 streams in pure Python after stripping intermediate ID3 tags, with progress bar and cancellation.
-- **Local library & storage control:** SQLite persistence (`~/.lettore-vocale/library.db`) with automatic resume, per-document audio disk usage breakdown, free Mac disk space indicator, and configurable warning threshold.
-- **Native macOS bundle:** installs `/Applications/Lettore Vocale.app` with a compiled Swift menu bar controller that opens the browser, prevents duplicate instances, and shuts down automatically ~8 seconds after the last browser tab closes (while staying alive across macOS sleep/wake).
+- **Local library & storage control:** SQLite persistence (`~/.readaloud/library.db`) with automatic resume, per-document audio disk usage breakdown, free Mac disk space indicator, and configurable warning threshold.
+- **Native macOS bundle:** installs `/Applications/ReadAloud.app` with a compiled Swift menu bar controller that opens the browser, prevents duplicate instances, and shuts down automatically ~8 seconds after the last browser tab closes (while staying alive across macOS sleep/wake).
 
 ## Requirements
 
@@ -29,23 +29,23 @@ cd readaloud
 ```
 
 The installer:
-1. Creates an isolated virtual environment in `~/.lettore-vocale/venv` and copies the app files to `~/.lettore-vocale/src`.
-2. Builds `/Applications/Lettore Vocale.app` with generated icons and a native menu bar launcher.
+1. Creates an isolated virtual environment in `~/.readaloud/venv` and copies the app files to `~/.readaloud/src`.
+2. Builds `/Applications/ReadAloud.app` with generated icons and a native menu bar launcher.
 
-Launch **Lettore Vocale** from Applications (or pin it to the Dock).
+Launch **ReadAloud** from Applications (or pin it to the Dock).
 
 ### Gatekeeper note
 
 If macOS blocks the first launch because the bundle is unsigned:
-- Right-click **Lettore Vocale** in Applications → **Open** → **Open**, or run:
+- Right-click **ReadAloud** in Applications → **Open** → **Open**, or run:
   ```bash
-  xattr -dr com.apple.quarantine "/Applications/Lettore Vocale.app"
+  xattr -dr com.apple.quarantine "/Applications/ReadAloud.app"
   ```
 
 ### Uninstall
 
 ```bash
-./scripts/uninstall.sh        # keeps ~/.lettore-vocale/library.db unless confirmed
+./scripts/uninstall.sh        # keeps ~/.readaloud/library.db unless confirmed
 ./scripts/uninstall.sh --all  # removes app, venv, and saved library
 ```
 

@@ -3,9 +3,9 @@ ObjC.import("Cocoa");
 ObjC.import("signal");
 
 var env = $.NSProcessInfo.processInfo.environment;
-var appUrl = ObjC.unwrap(env.objectForKey("LETTORE_URL")) || "http://127.0.0.1:8765";
-var serverPid = parseInt(ObjC.unwrap(env.objectForKey("LETTORE_PID")) || "0", 10);
-var iconPath = ObjC.unwrap(env.objectForKey("LETTORE_ICON")) || "";
+var appUrl = ObjC.unwrap(env.objectForKey("READALOUD_URL")) || "http://127.0.0.1:8765";
+var serverPid = parseInt(ObjC.unwrap(env.objectForKey("READALOUD_PID")) || "0", 10);
+var iconPath = ObjC.unwrap(env.objectForKey("READALOUD_ICON")) || "";
 
 var app = $.NSApplication.sharedApplication;
 app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
@@ -23,7 +23,7 @@ function stopServer() {
 var statusItem = null;
 
 ObjC.registerSubclass({
-  name: "LettoreMenuDelegate",
+  name: "ReadAloudMenuDelegate",
   protocols: ["NSApplicationDelegate"],
   methods: {
     "applicationDidFinishLaunching:": {
@@ -37,14 +37,14 @@ ObjC.registerSubclass({
           img.setTemplate(true);
           btn.setImage(img);
         } else {
-          btn.setTitle($("LV"));
+          btn.setTitle($("RA"));
         }
-        btn.setToolTip($("Lettore Vocale attivo"));
+        btn.setToolTip($("ReadAloud attivo"));
 
         var menu = $.NSMenu.alloc.init;
         menu.setAutoenablesItems(false);
 
-        var st = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent($("Lettore Vocale attivo"), null, $(""));
+        var st = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent($("ReadAloud attivo"), null, $(""));
         st.setEnabled(false);
         menu.addItem(st);
 
@@ -54,7 +54,7 @@ ObjC.registerSubclass({
 
         menu.addItem($.NSMenuItem.separatorItem);
 
-        var qt = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent($("Spegni Lettore Vocale"), "quitApp:", $(""));
+        var qt = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent($("Spegni ReadAloud"), "quitApp:", $(""));
         qt.setTarget(this);
         menu.addItem(qt);
 
@@ -78,6 +78,6 @@ ObjC.registerSubclass({
   }
 });
 
-var delegate = $.LettoreMenuDelegate.alloc.init;
+var delegate = $.ReadAloudMenuDelegate.alloc.init;
 app.setDelegate(delegate);
 app.run;

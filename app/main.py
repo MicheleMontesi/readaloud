@@ -1,4 +1,4 @@
-"""Server locale di Lettore Vocale: API, interfaccia e spegnimento."""
+"""Server locale di ReadAloud: API, interfaccia e spegnimento."""
 import asyncio
 import datetime
 import os
@@ -15,9 +15,9 @@ from pydantic import BaseModel
 
 from . import db, parsers, tts
 
-PORT = int(os.environ.get("LETTORE_PORT", "8765"))
-IDLE_GRACE = float(os.environ.get("LETTORE_IDLE_GRACE", "8"))
-DROP_GRACE = float(os.environ.get("LETTORE_DROP_GRACE", "60"))
+PORT = int(os.environ.get("READALOUD_PORT", "8765"))
+IDLE_GRACE = float(os.environ.get("READALOUD_IDLE_GRACE", "8"))
+DROP_GRACE = float(os.environ.get("READALOUD_DROP_GRACE", "60"))
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 MAX_UPLOAD = 200 * 1024 * 1024
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
@@ -77,7 +77,7 @@ async def lifespan(_app: FastAPI):  # type: ignore[no-untyped-def]
     _stopping.set()
 
 
-app = FastAPI(title="Lettore Vocale", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="ReadAloud", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")
@@ -88,7 +88,7 @@ async def local_only(request: Request, call_next):  # type: ignore[no-untyped-de
         return JSONResponse({"detail": "Accesso non consentito."}, status_code=403)
     if request.method not in ("GET", "HEAD"):
         is_bye = request.url.path == "/api/bye" and request.headers.get("origin") in ALLOWED_ORIGINS
-        if not is_bye and request.headers.get("x-lettore") != "1":
+        if not is_bye and request.headers.get("x-readaloud") != "1":
             return JSONResponse({"detail": "Accesso non consentito."}, status_code=403)
     response = await call_next(request)
     if not request.url.path.startswith("/api/"):
@@ -109,7 +109,7 @@ def _check_voice(voice: str, rate: str) -> None:
 
 @app.get("/api/health")
 def health() -> Dict[str, Any]:
-    return {"ok": True, "app": "lettore-vocale"}
+    return {"ok": True, "app": "readaloud"}
 
 
 @app.get("/api/voices")
@@ -459,7 +459,7 @@ app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
 def run() -> None:
     import uvicorn
 
-    print(f"Lettore Vocale avviato: apri http://127.0.0.1:{PORT} nel browser (Ctrl+C per fermare)", flush=True)
+    print(f"ReadAloud avviato: apri http://127.0.0.1:{PORT} nel browser (Ctrl+C per fermare)", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 
 

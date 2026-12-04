@@ -2,12 +2,12 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HOME_DIR="${LETTORE_HOME:-$HOME/.lettore-vocale}"
-APP_PATH="${LETTORE_APP_PATH:-/Applications/Lettore Vocale.app}"
+HOME_DIR="${READALOUD_HOME:-$HOME/.readaloud}"
+APP_PATH="${READALOUD_APP_PATH:-/Applications/ReadAloud.app}"
 VENV_DIR="$HOME_DIR/venv"
 SRC_DIR="$HOME_DIR/src"
 
-echo "==> Installazione di Lettore Vocale"
+echo "==> Installazione di ReadAloud"
 echo "    Cartella dati: $HOME_DIR"
 echo "    Applicazione:  $APP_PATH"
 
@@ -36,7 +36,7 @@ if [[ -z "$PYTHON_BIN" && "$USE_UV" -eq 0 ]]; then
   exit 1
 fi
 
-# 2. Copia i sorgenti in ~/.lettore-vocale/src così il bundle .app è autonomo
+# 2. Copia i sorgenti in ~/.readaloud/src così il bundle .app è autonomo
 mkdir -p "$HOME_DIR"
 rm -rf "$SRC_DIR"
 mkdir -p "$SRC_DIR"
@@ -68,13 +68,13 @@ echo "==> Creazione di $APP_PATH..."
 APP_PARENT="$(dirname "$APP_PATH")"
 if [[ ! -w "$APP_PARENT" ]]; then
   echo "Errore: permessi di scrittura mancanti in $APP_PARENT." >&2
-  echo "Usa un utente amministratore oppure imposta LETTORE_APP_PATH=\"\$HOME/Applications/Lettore Vocale.app\"." >&2
+  echo "Usa un utente amministratore oppure imposta READALOUD_APP_PATH=\"\$HOME/Applications/ReadAloud.app\"." >&2
   exit 1
 fi
 
 STAGE_TMP="$(mktemp -d)"
 trap 'rm -rf "$STAGE_TMP"' EXIT
-STAGE_APP="$STAGE_TMP/Lettore Vocale.app"
+STAGE_APP="$STAGE_TMP/ReadAloud.app"
 mkdir -p "$STAGE_APP/Contents/MacOS" "$STAGE_APP/Contents/Resources"
 
 "$VENV_DIR/bin/python" "$PROJECT_DIR/macos/make_icons.py" "$STAGE_APP/Contents/Resources"
@@ -88,17 +88,17 @@ cat > "$STAGE_APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDevelopmentRegion</key>
   <string>it</string>
   <key>CFBundleDisplayName</key>
-  <string>Lettore Vocale</string>
+  <string>ReadAloud</string>
   <key>CFBundleExecutable</key>
-  <string>lettore-vocale</string>
+  <string>readaloud</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>it.lettorevocale.app</string>
+  <string>dev.michelemontesi.readaloud</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Lettore Vocale</string>
+  <string>ReadAloud</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -116,16 +116,16 @@ cat > "$STAGE_APP/Contents/Info.plist" <<'PLIST'
 PLIST
 
 if command -v swiftc >/dev/null 2>&1; then
-  swiftc -O "$PROJECT_DIR/macos/launcher.swift" -o "$STAGE_APP/Contents/MacOS/lettore-vocale"
+  swiftc -O "$PROJECT_DIR/macos/launcher.swift" -o "$STAGE_APP/Contents/MacOS/readaloud"
 else
   cp "$PROJECT_DIR/macos/menubar.js" "$STAGE_APP/Contents/Resources/menubar.js"
-  cat > "$STAGE_APP/Contents/MacOS/lettore-vocale" <<EOF
+  cat > "$STAGE_APP/Contents/MacOS/readaloud" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 
 HOME_DIR="$HOME_DIR"
 APP_RES="\$(cd "\$(dirname "\$0")/../Resources" && pwd)"
-PORT="\${LETTORE_PORT:-8765}"
+PORT="\${READALOUD_PORT:-8765}"
 URL="http://127.0.0.1:\${PORT}"
 
 if curl -sf --max-time 1 "\${URL}/api/health" >/dev/null 2>&1; then
@@ -135,8 +135,8 @@ fi
 
 mkdir -p "\$HOME_DIR"
 cd "\$HOME_DIR/src"
-export LETTORE_HOME="\$HOME_DIR"
-export LETTORE_PORT="\$PORT"
+export READALOUD_HOME="\$HOME_DIR"
+export READALOUD_PORT="\$PORT"
 
 python_pid=\$(nohup "\$HOME_DIR/venv/bin/python" -m app.main >> "\$HOME_DIR/server.log" 2>&1 </dev/null & echo \$!)
 echo "\$python_pid" > "\$HOME_DIR/server.pid"
@@ -152,19 +152,19 @@ done
 
 if [[ "\$READY" -ne 1 ]]; then
   kill "\$python_pid" 2>/dev/null || true
-  osascript -e 'display alert "Lettore Vocale non si è avviato" message "Controlla ~/.lettore-vocale/server.log oppure riprova." as critical' >/dev/null 2>&1 || true
+  osascript -e 'display alert "ReadAloud non si è avviato" message "Controlla ~/.readaloud/server.log oppure riprova." as critical' >/dev/null 2>&1 || true
   exit 1
 fi
 
 open "\${URL}"
-export LETTORE_URL="\${URL}"
-export LETTORE_PID="\${python_pid}"
-export LETTORE_ICON="\${APP_RES}/MenuBarIcon.png"
+export READALOUD_URL="\${URL}"
+export READALOUD_PID="\${python_pid}"
+export READALOUD_ICON="\${APP_RES}/MenuBarIcon.png"
 exec osascript -l JavaScript "\${APP_RES}/menubar.js" >/dev/null 2>&1
 EOF
 fi
 
-chmod +x "$STAGE_APP/Contents/MacOS/lettore-vocale"
+chmod +x "$STAGE_APP/Contents/MacOS/readaloud"
 rm -rf "$APP_PATH"
 mv "$STAGE_APP" "$APP_PATH"
 touch "$APP_PATH"
@@ -176,4 +176,4 @@ if [[ -x "$LSREG" ]]; then
 fi
 
 echo ""
-echo "Installazione completata! Apri 'Lettore Vocale' dalla cartella Applicazioni."
+echo "Installazione completata! Apri 'ReadAloud' dalla cartella Applicazioni."

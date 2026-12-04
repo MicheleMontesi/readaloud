@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-HOME_DIR="${LETTORE_HOME:-$HOME/.lettore-vocale}"
-APP_PATH="${LETTORE_APP_PATH:-/Applications/Lettore Vocale.app}"
-PORT="${LETTORE_PORT:-8765}"
+HOME_DIR="${READALOUD_HOME:-$HOME/.readaloud}"
+APP_PATH="${READALOUD_APP_PATH:-/Applications/ReadAloud.app}"
+PORT="${READALOUD_PORT:-8765}"
 
-echo "==> Disinstallazione di Lettore Vocale"
+echo "==> Disinstallazione di ReadAloud"
 
 # 1. Ferma il processo se in esecuzione
-curl -sf -X POST -H "X-Lettore: 1" --max-time 2 "http://127.0.0.1:${PORT}/api/shutdown" >/dev/null 2>&1 || true
+curl -sf -X POST -H "X-ReadAloud: 1" --max-time 2 "http://127.0.0.1:${PORT}/api/shutdown" >/dev/null 2>&1 || true
 if [[ -f "$HOME_DIR/server.pid" ]]; then
   PID="$(cat "$HOME_DIR/server.pid" || true)"
   if [[ -n "$PID" ]] && kill -0 "$PID" 2>/dev/null; then

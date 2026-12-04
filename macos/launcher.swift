@@ -3,16 +3,16 @@ import Foundation
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let homeDir: String = {
-        if let env = ProcessInfo.processInfo.environment["LETTORE_HOME"], !env.isEmpty { return env }
+        if let env = ProcessInfo.processInfo.environment["READALOUD_HOME"], !env.isEmpty { return env }
         if let path = Bundle.main.path(forResource: "home", ofType: "txt"),
            let value = try? String(contentsOfFile: path, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
            !value.isEmpty {
             return value
         }
-        return FileManager.default.homeDirectoryForCurrentUser.path + "/.lettore-vocale"
+        return FileManager.default.homeDirectoryForCurrentUser.path + "/.readaloud"
     }()
 
-    private let port = ProcessInfo.processInfo.environment["LETTORE_PORT"] ?? "8765"
+    private let port = ProcessInfo.processInfo.environment["READALOUD_PORT"] ?? "8765"
     private var appURL: URL { URL(string: "http://127.0.0.1:\(port)")! }
     private var healthURL: URL { URL(string: "http://127.0.0.1:\(port)/api/health")! }
     private var statusItem: NSStatusItem?
@@ -44,15 +44,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 img.isTemplate = true
                 btn.image = img
             } else {
-                btn.title = "LV"
+                btn.title = "RA"
             }
-            btn.toolTip = "Lettore Vocale attivo"
+            btn.toolTip = "ReadAloud attivo"
         }
 
         let menu = NSMenu()
         menu.autoenablesItems = false
 
-        let status = NSMenuItem(title: "Lettore Vocale attivo", action: nil, keyEquivalent: "")
+        let status = NSMenuItem(title: "ReadAloud attivo", action: nil, keyEquivalent: "")
         status.isEnabled = false
         menu.addItem(status)
 
@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "Spegni Lettore Vocale", action: #selector(quitAction), keyEquivalent: "")
+        let quitItem = NSMenuItem(title: "Spegni ReadAloud", action: #selector(quitAction), keyEquivalent: "")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -92,8 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             proc.arguments = ["-m", "app.main"]
             proc.currentDirectoryURL = URL(fileURLWithPath: self.homeDir + "/src")
             var env = ProcessInfo.processInfo.environment
-            env["LETTORE_HOME"] = self.homeDir
-            env["LETTORE_PORT"] = self.port
+            env["READALOUD_HOME"] = self.homeDir
+            env["READALOUD_PORT"] = self.port
             proc.environment = env
             if let handle = logHandle {
                 proc.standardOutput = handle
@@ -141,8 +141,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showStartError() {
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Lettore Vocale non si è avviato"
-        alert.informativeText = "Controlla il file ~/.lettore-vocale/server.log oppure riprova tra qualche secondo."
+        alert.messageText = "ReadAloud non si è avviato"
+        alert.informativeText = "Controlla il file ~/.readaloud/server.log oppure riprova tra qualche secondo."
         alert.runModal()
     }
 

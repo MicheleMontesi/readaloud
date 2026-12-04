@@ -58,7 +58,7 @@
         if (navigator.sendBeacon) {
           navigator.sendBeacon("/api/bye");
         } else {
-          fetch("/api/bye", { method: "POST", headers: { "X-Lettore": "1" }, keepalive: true }).catch(() => {});
+          fetch("/api/bye", { method: "POST", headers: { "X-ReadAloud": "1" }, keepalive: true }).catch(() => {});
         }
       } catch (_) {}
     }
@@ -75,7 +75,7 @@
     const method = (opts.method || "GET").toUpperCase();
     const headers = Object.assign({}, opts.headers || {});
     if (method !== "GET" && method !== "HEAD") {
-      headers["X-Lettore"] = "1";
+      headers["X-ReadAloud"] = "1";
     }
     let res;
     try {
@@ -400,7 +400,7 @@
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: state.doc.title,
-        artist: voiceObj ? `Voce: ${voiceObj.name}` : "Lettore Vocale",
+        artist: voiceObj ? `Voce: ${voiceObj.name}` : "ReadAloud",
         album: `Paragrafo ${Math.min(state.idx + 1, total)} di ${total}`,
       });
       navigator.mediaSession.playbackState = state.isPlaying ? "playing" : "paused";
@@ -1865,7 +1865,7 @@
     // Spegni app
     $("btn-shutdown").addEventListener("click", () => {
       askConfirm(
-        "Spegnere Lettore Vocale?",
+        "Spegnere ReadAloud?",
         "Il punto di lettura è già salvato. Spegnendo l'app liberi tutta la memoria del Mac.",
         "Spegni app",
         false,

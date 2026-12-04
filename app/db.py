@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-DATA_DIR = Path(os.environ.get("LETTORE_HOME") or (Path.home() / ".lettore-vocale"))
+DATA_DIR = Path(os.environ.get("READALOUD_HOME") or (Path.home() / ".readaloud"))
 DB_PATH = DATA_DIR / "library.db"
 
 DEFAULT_VOICE = "it-IT-GiuseppeMultilingualNeural"
