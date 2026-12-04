@@ -22,6 +22,14 @@ Built to run comfortably on older MacBook Airs (low RAM, Intel or Apple Silicon)
 
 ## Installation (macOS)
 
+### One-line install (no git required)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MicheleMontesi/readaloud/main/scripts/install.sh | bash
+```
+
+### From a local clone
+
 ```bash
 git clone https://github.com/MicheleMontesi/readaloud.git
 cd readaloud
@@ -45,8 +53,9 @@ If macOS blocks the first launch because the bundle is unsigned:
 ### Uninstall
 
 ```bash
-./scripts/uninstall.sh        # keeps ~/.readaloud/library.db unless confirmed
-./scripts/uninstall.sh --all  # removes app, venv, and saved library
+curl -fsSL https://raw.githubusercontent.com/MicheleMontesi/readaloud/main/scripts/uninstall.sh | bash
+# Or remove everything including ~/.readaloud/library.db:
+curl -fsSL https://raw.githubusercontent.com/MicheleMontesi/readaloud/main/scripts/uninstall.sh | bash -s -- --all
 ```
 
 ## Development & Tests

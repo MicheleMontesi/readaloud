@@ -1,15 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="${READALOUD_REPO:-MicheleMontesi/readaloud}"
+REF="${READALOUD_REF:-main}"
 HOME_DIR="${READALOUD_HOME:-$HOME/.readaloud}"
 APP_PATH="${READALOUD_APP_PATH:-/Applications/ReadAloud.app}"
 VENV_DIR="$HOME_DIR/venv"
 SRC_DIR="$HOME_DIR/src"
 
+DL_TMP=""
+STAGE_TMP=""
+cleanup() {
+  [[ -n "$DL_TMP" ]] && rm -rf "$DL_TMP"
+  [[ -n "$STAGE_TMP" ]] && rm -rf "$STAGE_TMP"
+}
+trap cleanup EXIT
+
+# Supporta sia l'esecuzione da repo locale sia `curl -fsSL ... | bash` senza git
+PROJECT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  CANDIDATE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  if [[ -f "$CANDIDATE/app/main.py" && -f "$CANDIDATE/macos/make_icons.py" ]]; then
+    PROJECT_DIR="$CANDIDATE"
+  fi
+fi
+
 echo "==> Installazione di ReadAloud"
 echo "    Cartella dati: $HOME_DIR"
 echo "    Applicazione:  $APP_PATH"
+
+if [[ -z "$PROJECT_DIR" ]]; then
+  echo "==> Download dei file da GitHub ($REPO@$REF)..."
+  DL_TMP="$(mktemp -d)"
+  curl -fsSL "https://github.com/${REPO}/archive/refs/heads/${REF}.tar.gz" | tar -xz -C "$DL_TMP" --strip-components=1
+  PROJECT_DIR="$DL_TMP"
+fi
 
 # 1. Trova Python 3 (>= 3.9) o uv
 PYTHON_BIN=""
@@ -73,7 +98,6 @@ if [[ ! -w "$APP_PARENT" ]]; then
 fi
 
 STAGE_TMP="$(mktemp -d)"
-trap 'rm -rf "$STAGE_TMP"' EXIT
 STAGE_APP="$STAGE_TMP/ReadAloud.app"
 mkdir -p "$STAGE_APP/Contents/MacOS" "$STAGE_APP/Contents/Resources"
 
