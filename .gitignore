@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
+*.app/
+*.icns
+
+# Local runtime data
+*.db
+*.db-wal
+*.db-shm
+*.mp3
+*.part
+*.jpart
+*.log
