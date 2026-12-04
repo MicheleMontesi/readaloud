@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lettore Vocale</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- ===================================================== BARRA SUPERIORE -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hidden" id="btn-sidebar" type="button" title="Mostra o nascondi menu laterale" aria-label="Mostra o nascondi menu laterale">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+        <button class="text-btn hidden" id="btn-back-library" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Libreria</span>
+        </button>
+        <div class="brand" id="brand-title">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z"/></svg>
+          </span>
+          <span class="brand-name">Lettore Vocale</span>
+        </div>
+        <h1 class="reader-doc-title hidden" id="reader-doc-title"></h1>
+      </div>
+
+      <div class="topbar-right">
+        <button class="text-btn hidden" id="btn-appearance" type="button" title="Aspetto del testo" aria-label="Aspetto del testo">
+          <span class="aa-glyph">Aa</span>
+        </button>
+        <button class="text-btn hidden" id="btn-bookmark" type="button" title="Salva segnalibro">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span class="hide-sm">Segnalibro</span>
+        </button>
+        <button class="text-btn hidden" id="btn-export" type="button" title="Scarica il documento come file audio MP3">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-sm">Scarica come MP3</span>
+        </button>
+        <button class="text-btn" id="btn-settings" type="button" title="Impostazioni">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span class="hide-sm">Impostazioni</span>
+        </button>
+        <button class="text-btn quiet-btn" id="btn-shutdown" type="button" title="Chiudi e libera la memoria del Mac">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <span class="hide-md">Spegni app</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Avviso discreto spazio su disco (compare solo al superamento della soglia o disco quasi pieno) -->
+    <div class="storage-banner hidden" id="storage-banner" role="status">
+      <div class="storage-banner-inner">
+        <span class="storage-banner-text" id="storage-banner-text"></span>
+        <div class="storage-banner-actions">
+          <button type="button" class="primary-btn small-btn" id="btn-banner-manage">Scegli cosa liberare</button>
+          <button type="button" class="text-btn small-btn" id="btn-banner-dismiss">Più tardi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popover rapido Aspetto (Aa) -->
+    <div class="popover hidden" id="popover-appearance" role="dialog" aria-label="Aspetto della lettura">
+      <div class="popover-section">
+        <span class="popover-label">Tema</span>
+        <div class="segmented" id="pop-theme">
+          <button type="button" data-theme="light">Chiaro</button>
+          <button type="button" data-theme="sepia">Seppia</button>
+          <button type="button" data-theme="dark">Scuro</button>
+        </div>
+      </div>
+      <div class="popover-section">
+        <span class="popover-label">Dimensione carattere</span>
+        <div class="size-stepper">
+          <button type="button" class="secondary-btn" id="pop-font-dec" aria-label="Riduci carattere">A−</button>
+          <span class="num" id="pop-font-val">20</span>
+          <button type="button" class="secondary-btn" id="pop-font-inc" aria-label="Ingrandisci carattere">A+</button>
+        </div>
+      </div>
+      <div class="popover-section">
+        <span class="popover-label">Carattere</span>
+        <div class="segmented" id="pop-font-family">
+          <button type="button" data-font="sans">Sans-serif</button>
+          <button type="button" data-font="serif">Serif</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================== VISTA LIBRERIA -->
+    <main class="view" id="view-library">
+      <div class="library-wrap">
+        <!-- Scheda Riprendi (visibile se c'è almeno un documento) -->
+        <section class="resume-card hidden" id="resume-card">
+          <div class="resume-info">
+            <span class="section-eyebrow">Ultima lettura</span>
+            <h2 class="resume-title" id="resume-title"></h2>
+            <p class="resume-meta num" id="resume-meta"></p>
+            <div class="progress-track"><div class="progress-fill" id="resume-bar"></div></div>
+          </div>
+          <button class="primary-btn resume-cta" id="btn-resume" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Riprendi da dove avevi lasciato</span>
+          </button>
+        </section>
+
+        <!-- Area caricamento Drag & Drop + Incolla testo -->
+        <section class="upload-section">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Trascina qui un documento oppure scegli un file dal computer">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            </div>
+            <h2 class="dropzone-title">Carica un documento da ascoltare</h2>
+            <p class="dropzone-sub">Trascina qui un file PDF, Word, EPUB o testo, oppure sceglilo dal tuo Mac.</p>
+            <div class="dropzone-actions">
+              <button class="primary-btn" id="btn-choose-file" type="button">Scegli file</button>
+              <button class="secondary-btn" id="btn-open-paste" type="button">Incolla testo</button>
+            </div>
+            <p class="dropzone-formats">Formati accettati: PDF, Word (.docx), libri EPUB, file di testo (.txt, .md)</p>
+            <input type="file" id="file-input" class="sr-only" accept=".pdf,.docx,.epub,.txt,.md,.markdown">
+          </div>
+
+          <div class="upload-busy hidden" id="upload-busy">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="upload-busy-text">Preparazione del documento in corso…</span>
+          </div>
+        </section>
+
+        <!-- Elenco documenti -->
+        <section class="docs-section">
+          <div class="section-head">
+            <h2 class="section-title">I tuoi documenti</h2>
+            <span class="section-count num" id="docs-count"></span>
+          </div>
+          <div class="docs-list" id="docs-list"></div>
+          <div class="empty-box hidden" id="docs-empty">
+            Non hai ancora caricato nessun documento. Scegli un file qui sopra o incolla un testo per iniziare ad ascoltare.
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ====================================================== VISTA LETTURA -->
+    <div class="reader-shell hidden" id="view-reader">
+      <div class="sidebar-backdrop hidden" id="sidebar-backdrop"></div>
+      <aside class="sidebar" id="sidebar" aria-label="Navigazione documento">
+        <div class="sidebar-tabs" role="tablist">
+          <button type="button" role="tab" class="sidebar-tab active" data-stab="docs">Documenti</button>
+          <button type="button" role="tab" class="sidebar-tab" data-stab="bookmarks">Segnalibri</button>
+          <button type="button" role="tab" class="sidebar-tab" data-stab="toc">Indice</button>
+        </div>
+        <div class="sidebar-body" id="sidebar-body"></div>
+      </aside>
+
+      <main class="reader-main" id="reader-main">
+        <!-- Barra esportazione MP3 (appare solo durante l'esportazione) -->
+        <div class="export-banner hidden" id="export-banner">
+          <div class="export-banner-row">
+            <span id="export-status-text">Preparazione del file MP3 in corso…</span>
+            <div class="export-banner-actions">
+              <a class="primary-btn small-btn hidden" id="btn-export-download" download>Scarica MP3</a>
+              <button class="secondary-btn small-btn" id="btn-export-cancel" type="button">Annulla</button>
+              <button class="icon-btn hidden" id="btn-export-close" type="button" aria-label="Chiudi">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="export-bar"></div></div>
+        </div>
+
+        <article class="reader-column" id="reader-column" aria-label="Testo del documento"></article>
+      </main>
+
+      <!-- Pulsante fluttuante Torna al punto di lettura -->
+      <button class="back-to-reading hidden" id="btn-back-to-reading" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+        <span>Torna al punto di lettura</span>
+      </button>
+
+      <!-- Player fisso in basso -->
+      <section class="player" id="player" aria-label="Controlli di ascolto">
+        <div class="player-progress-bar">
+          <div class="player-progress-fill" id="player-progress-fill"></div>
+        </div>
+        <div class="player-inner">
+          <div class="player-meta">
+            <div class="player-status-line num" id="player-progress-text">Paragrafo 1 di 1 — 0%</div>
+            <div class="player-sub-line num" id="player-time-left"></div>
+          </div>
+
+          <div class="player-controls">
+            <button class="icon-btn" id="btn-prev" type="button" title="Paragrafo precedente (Freccia sinistra)" aria-label="Paragrafo precedente">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button class="skip-btn" id="btn-back10" type="button" title="Indietro di 10 secondi" aria-label="Indietro di 10 secondi">−10s</button>
+            <button class="play-btn" id="btn-play" type="button" title="Avvia o metti in pausa (Spazio)" aria-label="Avvia lettura">
+              <svg id="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              <span id="icon-loading" class="spinner spinner-light hidden" aria-hidden="true"></span>
+            </button>
+            <button class="skip-btn" id="btn-fwd10" type="button" title="Avanti di 10 secondi" aria-label="Avanti di 10 secondi">+10s</button>
+            <button class="icon-btn" id="btn-next" type="button" title="Paragrafo successivo (Freccia destra)" aria-label="Paragrafo successivo">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+          </div>
+
+          <div class="player-options">
+            <label class="inline-select">
+              <span class="sr-only">Voce</span>
+              <select id="player-voice" title="Voce"></select>
+            </label>
+            <label class="inline-select">
+              <span class="sr-only">Velocità</span>
+              <select id="player-speed" title="Velocità di lettura">
+                <option value="0.75">0.75x</option>
+                <option value="1">1.0x</option>
+                <option value="1.15">1.15x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2.0x</option>
+              </select>
+            </label>
+            <label class="inline-select timer-select">
+              <span class="sr-only">Timer di spegnimento</span>
+              <select id="player-timer" title="Timer di spegnimento">
+                <option value="off">Timer: spento</option>
+                <option value="paragraph">Fine paragrafo</option>
+                <option value="15">15 minuti</option>
+                <option value="30">30 minuti</option>
+                <option value="60">60 minuti</option>
+              </select>
+            </label>
+            <span class="timer-badge num hidden" id="timer-badge"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================== VISTA IMPOSTAZIONI -->
+    <main class="view hidden" id="view-settings">
+      <div class="settings-wrap">
+        <div class="settings-header">
+          <div>
+            <h1>Impostazioni</h1>
+            <p class="settings-subtitle">Le scelte vengono salvate automaticamente.</p>
+          </div>
+          <button class="secondary-btn" id="btn-close-settings" type="button">Chiudi</button>
+        </div>
+
+        <!-- Voce -->
+        <section class="settings-section">
+          <div class="settings-desc">
+            <h2>Voce</h2>
+            <p>Scegli la voce preferita per leggere i tuoi documenti. Puoi cambiarla anche mentre ascolti.</p>
+          </div>
+          <div class="settings-panel">
+            <div class="voice-list" id="settings-voices"></div>
+            <div class="field-row" style="margin-top: 16px;">
+              <label for="set-base-rate">Ritmo naturale della voce</label>
+              <select id="set-base-rate" class="control-select">
+                <option value="-10%">Più calmo</option>
+                <option value="+0%">Normale (consigliato)</option>
+                <option value="+10%">Leggermente vivace</option>
+                <option value="+25%">Rapido</option>
+              </select>
+              <p class="field-help">Nel lettore in basso puoi comunque regolare la velocità in qualsiasi momento senza attese.</p>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-title">Scorrimento automatico della pagina</div>
+                <div class="switch-desc">Segue automaticamente il paragrafo che la voce sta leggendo.</div>
+              </div>
+              <input type="checkbox" class="toggle" id="set-autoscroll">
+            </div>
+          </div>
+        </section>
+
+        <!-- Aspetto -->
+        <section class="settings-section">
+          <div class="settings-desc">
+            <h2>Aspetto della lettura</h2>
+            <p>Scegli i colori e il carattere più riposanti per i tuoi occhi.</p>
+          </div>
+          <div class="settings-panel">
+            <div class="field-row">
+              <label>Tema</label>
+              <div class="segmented" id="set-theme">
+                <button type="button" data-theme="light">Chiaro</button>
+                <button type="button" data-theme="sepia">Seppia</button>
+                <button type="button" data-theme="dark">Scuro</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <label>Stile del carattere</label>
+              <div class="segmented" id="set-font-family">
+                <button type="button" data-font="sans">Sans-serif</button>
+                <button type="button" data-font="serif">Serif</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <label>Dimensione del testo</label>
+              <div class="size-stepper">
+                <button type="button" class="secondary-btn" id="set-font-dec">A−</button>
+                <span class="num" id="set-font-val">20</span>
+                <button type="button" class="secondary-btn" id="set-font-inc">A+</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pulizia testo -->
+        <section class="settings-section">
+          <div class="settings-desc">
+            <h2>Pulizia del testo</h2>
+            <p>Queste opzioni si applicano quando carichi un nuovo documento.</p>
+          </div>
+          <div class="settings-panel">
+            <div class="switch-row">
+              <div>
+                <div class="switch-title">Pulizia automatica del testo</div>
+                <div class="switch-desc">Rimuove numeri di pagina, intestazioni ripetute nei PDF, parole spezzate a fine riga e richiami di nota come [1].</div>
+              </div>
+              <input type="checkbox" class="toggle" id="set-clean-text">
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-title">Sostituisci indirizzi web lunghi con "link"</div>
+                <div class="switch-desc">Evita che la voce legga lettera per lettera gli indirizzi internet molto lunghi.</div>
+              </div>
+              <input type="checkbox" class="toggle" id="set-replace-urls">
+            </div>
+          </div>
+        </section>
+
+        <!-- Pronunce personalizzate -->
+        <section class="settings-section">
+          <div class="settings-desc">
+            <h2>Pronunce personalizzate</h2>
+            <p>Indica come leggere abbreviazioni o sigle ricorrenti. Il testo sullo schermo rimane uguale.</p>
+          </div>
+          <div class="settings-panel">
+            <div class="pron-list" id="pron-list"></div>
+            <form class="pron-form" id="pron-form">
+              <input type="text" id="pron-src" class="text-input" placeholder="Testo (es. art.)" aria-label="Parola o abbreviazione nel testo" required>
+              <span class="pron-arrow" aria-hidden="true">→</span>
+              <input type="text" id="pron-dst" class="text-input" placeholder="Si legge (es. articolo)" aria-label="Come deve essere pronunciata" required>
+              <button type="submit" class="secondary-btn">Aggiungi</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Spazio occupato -->
+        <section class="settings-section">
+          <div class="settings-desc">
+            <h2>Spazio occupato sul Mac</h2>
+            <p>Per rendere la lettura fluida, l'app conserva temporaneamente i file audio dei paragrafi già ascoltati.</p>
+          </div>
+          <div class="settings-panel">
+            <div class="storage-overview">
+              <div class="storage-metrics">
+                <div>
+                  <div class="storage-label">File audio temporanei</div>
+                  <div class="storage-size num" id="storage-size">0 MB</div>
+                </div>
+                <div class="storage-disk-box">
+                  <div class="storage-label">Spazio libero sul tuo Mac</div>
+                  <div class="storage-disk-val num" id="storage-disk-free">—</div>
+                </div>
+              </div>
+              <div class="progress-track" id="storage-bar-wrap"><div class="progress-fill" id="storage-bar"></div></div>
+              <div class="switch-desc num" id="storage-limit-note"></div>
+            </div>
+
+            <div class="field-row">
+              <label for="set-storage-limit">Avvisami quando i file audio temporanei superano</label>
+              <select id="set-storage-limit" class="control-select">
+                <option value="150">150 MB</option>
+                <option value="300">300 MB (consigliato)</option>
+                <option value="500">500 MB</option>
+                <option value="1024">1 GB</option>
+                <option value="2048">2 GB</option>
+                <option value="0">Non avvisarmi (nessun limite)</option>
+              </select>
+            </div>
+
+            <div class="storage-actions">
+              <button type="button" class="secondary-btn" id="btn-open-storage-modal">Scegli quali documenti liberare</button>
+              <button type="button" class="secondary-btn" id="btn-clear-audio">Pulisci tutto</button>
+            </div>
+            <div class="switch-desc">I tuoi documenti, i segnalibri e il punto di lettura restano sempre al sicuro.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =================================================== MODALI / DIALOGHI -->
+    <!-- Modale: Incolla testo -->
+    <div class="modal-backdrop hidden" id="modal-paste" role="dialog" aria-modal="true" aria-labelledby="modal-paste-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="modal-paste-title">Incolla un testo</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-paste" aria-label="Chiudi">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="form-paste">
+          <div class="field-row">
+            <label for="paste-title">Titolo (facoltativo)</label>
+            <input type="text" id="paste-title" class="text-input" placeholder="Es. Appunti di storia, Articolo del giornale…">
+          </div>
+          <div class="field-row">
+            <label for="paste-text">Testo da ascoltare</label>
+            <textarea id="paste-text" class="text-area" rows="10" placeholder="Incolla qui il testo…" required></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="secondary-btn" data-close-modal="modal-paste">Annulla</button>
+            <button type="submit" class="primary-btn" id="btn-paste-submit">Aggiungi e apri</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modale: Selezione pagine PDF -->
+    <div class="modal-backdrop hidden" id="modal-pdf" role="dialog" aria-modal="true" aria-labelledby="modal-pdf-title">
+      <div class="modal modal-compact">
+        <div class="modal-head">
+          <h2 id="modal-pdf-title">Scegli quali pagine caricare</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-pdf" aria-label="Chiudi">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <p class="modal-lead" id="pdf-summary"></p>
+        <form id="form-pdf">
+          <label class="radio-card">
+            <input type="radio" name="pdf-mode" value="all" checked>
+            <span>Tutto il documento</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="pdf-mode" value="range">
+            <span>Solo alcune pagine</span>
+          </label>
+          <div class="pdf-range-fields hidden" id="pdf-range-fields">
+            <div class="field-inline">
+              <label for="pdf-from">Dalla pagina</label>
+              <input type="number" id="pdf-from" class="text-input num" min="1" value="1">
+            </div>
+            <div class="field-inline">
+              <label for="pdf-to">Alla pagina</label>
+              <input type="number" id="pdf-to" class="text-input num" min="1" value="1">
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="secondary-btn" data-close-modal="modal-pdf">Annulla</button>
+            <button type="submit" class="primary-btn">Carica documento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modale: Aggiungi segnalibro -->
+    <div class="modal-backdrop hidden" id="modal-bookmark" role="dialog" aria-modal="true" aria-labelledby="modal-bm-title">
+      <div class="modal modal-compact">
+        <div class="modal-head">
+          <h2 id="modal-bm-title">Salva segnalibro</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-bookmark" aria-label="Chiudi">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="form-bookmark">
+          <div class="field-row">
+            <label for="bm-label">Nota breve per ritrovare questo punto</label>
+            <input type="text" id="bm-label" class="text-input" placeholder="Es. Definizione importante, Capitolo 3…">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="secondary-btn" data-close-modal="modal-bookmark">Annulla</button>
+            <button type="submit" class="primary-btn">Salva segnalibro</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modale: Gestione spazio audio temporaneo -->
+    <div class="modal-backdrop hidden" id="modal-storage" role="dialog" aria-modal="true" aria-labelledby="modal-storage-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="modal-storage-title">Gestisci spazio dei file audio</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-storage" aria-label="Chiudi">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <p class="modal-lead" id="modal-storage-lead">Scegli di quali documenti vuoi rimuovere i file audio temporanei. Il testo, i segnalibri e il punto di lettura restano salvati e potrai riascoltarli quando vuoi.</p>
+
+        <div class="storage-modal-summary num" id="modal-storage-summary"></div>
+
+        <div class="storage-check-list" id="storage-check-list"></div>
+
+        <div class="storage-limit-inline">
+          <label for="modal-storage-limit">Soglia avviso</label>
+          <select id="modal-storage-limit" class="control-select">
+            <option value="150">150 MB</option>
+            <option value="300">300 MB (consigliato)</option>
+            <option value="500">500 MB</option>
+            <option value="1024">1 GB</option>
+            <option value="2048">2 GB</option>
+            <option value="0">Nessun avviso</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close-modal="modal-storage">Più tardi</button>
+          <button type="button" class="primary-btn" id="btn-storage-free-selected">Libera selezionati</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modale: Conferma (eliminazione o spegnimento) -->
+    <div class="modal-backdrop hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+      <div class="modal modal-compact">
+        <div class="modal-head">
+          <h2 id="modal-confirm-title">Conferma</h2>
+        </div>
+        <p class="modal-lead" id="modal-confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="btn-confirm-cancel">Annulla</button>
+          <button type="button" class="primary-btn" id="btn-confirm-ok">Conferma</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schermata di chiusura pulita -->
+    <div class="shutdown-screen hidden" id="shutdown-screen">
+      <div class="shutdown-card">
+        <h1>Lettore Vocale è spento</h1>
+        <p>L'applicazione è stata chiusa e non occupa più memoria sul tuo Mac. Ora puoi chiudere questa scheda del browser.</p>
+        <p class="shutdown-hint">Quando vorrai usarla di nuovo, fai doppio clic su <strong>Lettore Vocale</strong> nella cartella Applicazioni.</p>
+      </div>
+    </div>
+
+    <!-- Toast notifiche -->
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
